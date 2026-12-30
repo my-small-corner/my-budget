@@ -1,5 +1,6 @@
 const { google } = require('googleapis');
 const { Readable } = require('stream');
+const { requireAuth, cors } = require('./_auth');
 
 const DRIVE_FOLDER_NAME = 'Yitsy Budget Bills';
 
@@ -25,10 +26,10 @@ async function getOrCreateFolder(drive) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  cors(req, res, 'POST, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (!requireAuth(req, res)) return;
 
   try {
     const contentType = req.headers['content-type'] || '';
@@ -58,10 +59,17 @@ module.exports = async function handler(req, res) {
       fields: 'id, webViewLink',
     });
 
-    await drive.permissions.create({
-      fileId: uploadRes.data.id,
-      requestBody: { role: 'reader', type: 'anyone' },
-    });
+    // Share the bill only with the owner, never with "anyone with the link".
+    // Set BUDGET_OWNER_EMAIL in Vercel to the Google account that should be
+    // able to open bill links. Without it the file stays private to the
+    // service account and the link will not open.
+    const ownerEmail = process.env.BUDGET_OWNER_EMAIL;
+    if (ownerEmail) {
+      await drive.permissions.create({
+        fileId: uploadRes.data.id,
+        requestBody: { role: 'reader', type: 'user', emailAddress: ownerEmail },
+      });
+    }
 
     return res.status(200).json({ url: uploadRes.data.webViewLink });
   } catch (err) {

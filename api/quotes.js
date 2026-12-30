@@ -3,7 +3,12 @@
 //   /api/quotes?from=GBP          -> daily GBP->ILS exchange-rate closes (newest first)
 // Needs the ALPHA_VANTAGE_KEY environment variable (Vercel > Settings > Environment Variables).
 // One upstream request per call, so the browser can pace calls to stay under the free-tier limit.
+const { requireAuth, cors } = require('./_auth');
+
 module.exports = async (req, res) => {
+  cors(req, res, 'GET, OPTIONS');
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (!requireAuth(req, res)) return;
   const key = process.env.ALPHA_VANTAGE_KEY;
   if (!key) return res.status(500).json({ error: 'ALPHA_VANTAGE_KEY is not set in Vercel' });
 
