@@ -667,8 +667,7 @@
             <input class="inc-inp" id="bank-inp" type="text" placeholder="0" inputmode="numeric" style="color:var(--accent2);" onblur="liveFormat(this)">
           </div>
           <div class="sett-row">
-            <div class="sett-info"><label>Site Password</label><p>Change your login password</p></div>
-            <input class="pw-inp" id="pw-inp" type="password" placeholder="New password…">
+            <div class="sett-info"><label>Site Password</label><p>Checked on the server. To change it, update APP_PASSWORD in Vercel &gt; Settings &gt; Environment Variables, then redeploy. Changing it logs out every device.</p></div>
           </div>
           <div class="sett-row">
             <div class="sett-info"><label>Credit Card Charge Date</label><p>Day of month CC is charged</p></div>
@@ -723,9 +722,24 @@
 <script>window.Chart || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"><\/script>')</script>
 <script>
 // ═══════════════════════════════════════
-// CONFIG — update PASSWORD here
+// AUTH — password is checked on the server (api/auth.js).
+// It lives only in the APP_PASSWORD environment variable in Vercel and
+// never appears in this page. Login returns a signed token, stored here
+// and sent with every API call.
 // ═══════════════════════════════════════
-const APP_PASSWORD = 'yitsy2024'; // ← change this to whatever you want
+function getToken(){ return localStorage.getItem('yitsy_token') || ''; }
+function tokenValid(){
+  const t = getToken(); if(!t) return false;
+  const exp = Number(t.split('.')[0]);
+  return isFinite(exp) && exp > Date.now();
+}
+function authHeaders(extra){ return Object.assign({}, extra || {}, { 'Authorization': 'Bearer ' + getToken() }); }
+async function apiFetch(url, options){
+  const res = await fetch(url, options);
+  if(res.status === 401){ doLogout(); showToast('Session expired, please log in again'); }
+  return res;
+}
+
 
 // ═══════════════════════════════════════
 // CONSTANTS
@@ -794,12 +808,6 @@ function saveLocal(){
 // ═══════════════════════════════════════
 // LOGIN
 // ═══════════════════════════════════════
-function doLogout(){
-  document.getElementById('app').classList.remove('visible');
-  document.getElementById('login-screen').style.display='flex';
-  document.getElementById('login-pw').value='';
-  document.getElementById('login-error').textContent='';
-}
 function liveFormat(input){
   const raw = parseInput(input.value);
   const pos = input.selectionStart;
@@ -813,31 +821,46 @@ function liveFormat(input){
 }
 
 function doLogout(){
+  localStorage.removeItem('yitsy_token');
   localStorage.removeItem('yitsy_logged_in');
+  localStorage.removeItem('yitsy_pw');
   document.getElementById('app').classList.remove('visible');
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('login-pw').value='';
   document.getElementById('login-error').textContent='';
 }
 
-function doLogin(){
+async function doLogin(){
   const pw = document.getElementById('login-pw').value;
-  const stored = localStorage.getItem('yitsy_pw') || APP_PASSWORD;
-  if(pw === stored){
-    localStorage.setItem('yitsy_logged_in','1');
-    document.getElementById('login-screen').style.display='none';
-    document.getElementById('app').classList.add('visible');
-    init();
-  } else {
-    document.getElementById('login-error').textContent = 'Wrong password, try again';
-    document.getElementById('login-pw').value='';
+  const err = document.getElementById('login-error');
+  err.textContent = '';
+  try {
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ password: pw })
+    });
+    const data = await res.json().catch(()=>({}));
+    if(res.ok && data.token){
+      localStorage.setItem('yitsy_token', data.token);
+      localStorage.removeItem('yitsy_logged_in');
+      localStorage.removeItem('yitsy_pw');
+      document.getElementById('login-screen').style.display='none';
+      document.getElementById('app').classList.add('visible');
+      init();
+    } else {
+      err.textContent = res.status === 401 ? 'Wrong password, try again' : (data.error || 'Login failed, try again');
+      document.getElementById('login-pw').value='';
+    }
+  } catch(e){
+    err.textContent = 'Could not reach the server, try again';
   }
 }
 
 // Auto-login if already logged in
 window.addEventListener('DOMContentLoaded', ()=>{
   document.getElementById('login-pw').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
-  if(localStorage.getItem('yitsy_logged_in')==='1'){
+  if(tokenValid()){
     document.getElementById('login-screen').style.display='none';
     document.getElementById('app').classList.add('visible');
     init();
@@ -871,16 +894,16 @@ function changeMonth(d){
 // ═══════════════════════════════════════
 async function fetchFromSheets(month){
   try {
-    const res = await fetch(`/api/sheets?action=get&month=${month}`);
+    const res = await apiFetch(`/api/sheets?action=get&month=${month}`, { headers: authHeaders() });
     const data = await res.json();
     return data.expenses || [];
   } catch(e){ console.error(e); return []; }
 }
 
 async function saveToSheets(expense){
-  const res = await fetch('/api/sheets', {
+  const res = await apiFetch('/api/sheets', {
     method: 'POST',
-    headers: {'Content-Type':'application/json'},
+    headers: authHeaders({'Content-Type':'application/json'}),
     body: JSON.stringify({action:'add', expense})
   });
   let data = {};
@@ -890,9 +913,9 @@ async function saveToSheets(expense){
 }
 
 async function deleteFromSheets(id){
-  const res = await fetch('/api/sheets', {
+  const res = await apiFetch('/api/sheets', {
     method: 'POST',
-    headers: {'Content-Type':'application/json'},
+    headers: authHeaders({'Content-Type':'application/json'}),
     body: JSON.stringify({action:'delete', id})
   });
   return res.json();
@@ -902,8 +925,9 @@ async function uploadToDrive(file, expenseId){
   const formData = new FormData();
   formData.append('file', file);
   formData.append('expenseId', expenseId);
-  const res = await fetch('/api/drive', {
+  const res = await apiFetch('/api/drive', {
     method: 'POST',
+    headers: authHeaders(),
     body: formData
   });
   return res.json();
@@ -911,7 +935,7 @@ async function uploadToDrive(file, expenseId){
 
 async function fetchAllMonths(){
   try {
-    const res = await fetch('/api/sheets?action=months');
+    const res = await apiFetch('/api/sheets?action=months', { headers: authHeaders() });
     const data = await res.json();
     return data.months || [];
   } catch(e){ return []; }
@@ -1506,7 +1530,7 @@ async function pfFetchRows(url, step, total){
   for(let attempt=0; attempt<4; attempt++){
     showToast(`Fetching prices ${step}/${total}…`);
     let r, j = {};
-    try{ r = await fetch(url); j = await r.json(); }catch(e){ throw new Error('could not reach the price service'); }
+    try{ r = await apiFetch(url, { headers: authHeaders() }); j = await r.json(); }catch(e){ throw new Error('could not reach the price service'); }
     if(r.ok && Array.isArray(j.rows) && j.rows.length) return j.rows;
     if(j.limited && attempt<3){ showToast(`Free API limit reached, waiting 15 seconds (${step}/${total})…`); await new Promise(res=>setTimeout(res,15000)); continue; }
     throw new Error(j.error || 'the price service returned no data');
@@ -2214,8 +2238,6 @@ function saveSettings(){
   S.salary = parseInput(document.getElementById('inc-inp').value);
   S.bankBalance = parseInput(document.getElementById('bank-inp').value);
   S.ccDate = parseInt(document.getElementById('cc-date-inp').value) || 10;
-  const newPw = document.getElementById('pw-inp').value;
-  if(newPw) localStorage.setItem('yitsy_pw', newPw);
   document.querySelectorAll('.lim-inp').forEach(i=>{
     const v = parseInput(i.value);
     if(v>0) S.catBudgets[i.dataset.cat]=v; else delete S.catBudgets[i.dataset.cat];
@@ -2268,9 +2290,9 @@ Keep responses under 200 words unless doing a full analysis.`;
 }
 
 async function callAI(msgs){
-  const res = await fetch('/api/ai', {
+  const res = await apiFetch('/api/ai', {
     method:'POST',
-    headers:{'Content-Type':'application/json'},
+    headers: authHeaders({'Content-Type':'application/json'}),
     body: JSON.stringify({messages: msgs, context: buildContext()})
   });
   const d = await res.json();
