@@ -1,4 +1,4 @@
-// Structured data tabs + Q4 2026 seed for My Family Budget (batch 2).
+// Structured data tabs + Q4 2026 seed for My Family Budget (batch 2, card fee batch 3).
 //
 // Tabs in the same spreadsheet as Expenses: Portfolio, Savings, Recurring,
 // Manual, Meta, Cards. Created with headers if missing. Every seeded row
@@ -31,7 +31,11 @@ const SEED = {
     ['card-2231', 'Cal', '2231', 'Credit card (Diners/CashPro)', 10, 0, 'Fee waived (₪0 on Q4 2026 statements) — check waiver expiry', '', 'Card ending 2231. I want the card fee cancelled in full. If you cannot, cancel the card today. Please confirm in writing either way.', '', '2026-12-30', 'Q4 2026 statements in Drive; Isaac 2026-12-30'],
     ['card-3721', 'Cal', '3721', 'Credit card (Visa HTZ)', 10, 0, 'Fee waived (₪0 on Q4 2026 statements) — check waiver expiry', '', 'Card ending 3721. I want the card fee cancelled in full. If you cannot, cancel the card today. Please confirm in writing either way.', '', '2026-12-30', 'Q4 2026 statements in Drive; Isaac 2026-12-30'],
     ['card-4646', 'Isracard', '4646', 'Credit card', 10, 17.90, 'Cancellation requested 2026-12-30 — fee only waived if spending over ₪500/month, Isaac declined. Cellcom moving to card 2231.', '*6272 / 03-6364400', 'Card ending 4646. I want the card fee cancelled in full, with no spending condition. If you cannot, cancel the card today. Please confirm in writing either way.', '2026-12-30: Isaac called Isracard; waiver offered only if spending over ₪500/month; he told them to cancel the card (unused, Rami Levy paid by debit). Cancellation department to call within two business days; if unreachable they cancel anyway.', '2026-12-30', 'Q4 2026 statements (Cellcom + ₪17,90 fee); Isaac call 2026-12-30'],
-    ['card-8771', 'Bank debit', '8771', 'Debit card', '', 0, 'No card fee — pays arnona/electric/gas and Rami Levy', '', '', '', '2026-12-30', 'Isaac confirmed 2026-12-30: 8771 is his debit card'],
+    // Batch 3: ₪7,90/month bank debit fee reported by Isaac 2026-12-31, not
+    // negotiable unless cancelled. Which card is UNCONFIRMED; shown on 8771
+    // until Isaac confirms. Existing sheets get this via upsert-on-load in
+    // index.html (seed alone would not overwrite the already-loaded row).
+    ['card-8771', 'Bank debit', '8771', 'Debit card', '', 7.90, 'Bank debit fee ₪7,90/month — not negotiable unless cancelled (Isaac, 31 Dec 2026). UNCONFIRMED which card/account this fee is on; shown here on the 8771 debit card until Isaac confirms. Pays arnona/electric/gas and Rami Levy.', '', '', '2026-12-31: Isaac reported ₪7,90/month bank debit fee, not negotiable unless cancel. Card attribution unconfirmed.', '2026-12-31', 'Isaac 2026-12-31 (fee); card attribution unconfirmed'],
   ],
   Recurring: [
     ['rec-rent', 'Rent', 3800, 'monthly', '2026-10', 1, '🏠 Housing', 'bank', '2026-12-30', 'Bank confirmation letters Nov/Dec 2026 in Drive'],
