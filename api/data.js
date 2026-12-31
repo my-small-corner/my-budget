@@ -28,14 +28,14 @@ const MAX_CELL_LEN = 2000;
 // ── Seed rows (exact figures only, each with as-of + source) ──────────────
 const SEED = {
   Cards: [
-    ['card-2231', 'Cal', '2231', 'Credit card (Diners/CashPro)', 10, 0, 'Fee waived (₪0 on Q4 2026 statements) — check waiver expiry', '', 'Card ending 2231. I want the card fee cancelled in full. If you cannot, cancel the card today. Please confirm in writing either way.', '', '2026-12-30', 'Q4 2026 statements in Drive; Isaac 2026-12-30'],
-    ['card-3721', 'Cal', '3721', 'Credit card (Visa HTZ)', 10, 0, 'Fee waived (₪0 on Q4 2026 statements) — check waiver expiry', '', 'Card ending 3721. I want the card fee cancelled in full. If you cannot, cancel the card today. Please confirm in writing either way.', '', '2026-12-30', 'Q4 2026 statements in Drive; Isaac 2026-12-30'],
+    ['card-2231', 'Cal', '2231', 'Credit card (Diners/CashPro)', 10, 0, 'Fee waived (₪0 on Q4 2026 statements) — check waiver expiry', '03-572-6444 (Cal)', 'Card ending 2231. I want the card fee cancelled in full. If you cannot, cancel the card today. Please confirm in writing either way.', '', '2026-12-30', 'Q4 2026 statements in Drive; Isaac 2026-12-30'],
+    ['card-3721', 'Cal', '3721', 'Credit card (Visa HTZ)', 10, 0, 'Fee waived (₪0 on Q4 2026 statements) — check waiver expiry', '03-572-6444 (Cal)', 'Card ending 3721. I want the card fee cancelled in full. If you cannot, cancel the card today. Please confirm in writing either way.', '', '2026-12-30', 'Q4 2026 statements in Drive; Isaac 2026-12-30'],
     ['card-4646', 'Isracard', '4646', 'Credit card', 10, 17.90, 'Cancellation requested 2026-12-30 — fee only waived if spending over ₪500/month, Isaac declined. Cellcom moving to card 2231.', '*6272 / 03-6364400', 'Card ending 4646. I want the card fee cancelled in full, with no spending condition. If you cannot, cancel the card today. Please confirm in writing either way.', '2026-12-30: Isaac called Isracard; waiver offered only if spending over ₪500/month; he told them to cancel the card (unused, Rami Levy paid by debit). Cancellation department to call within two business days; if unreachable they cancel anyway.', '2026-12-30', 'Q4 2026 statements (Cellcom + ₪17,90 fee); Isaac call 2026-12-30'],
-    // Batch 3: ₪7,90/month bank debit fee reported by Isaac 2026-12-31, not
-    // negotiable unless cancelled. Which card is UNCONFIRMED; shown on 8771
-    // until Isaac confirms. Existing sheets get this via upsert-on-load in
-    // index.html (seed alone would not overwrite the already-loaded row).
-    ['card-8771', 'Bank debit', '8771', 'Debit card', '', 7.90, 'Bank debit fee ₪7,90/month — not negotiable unless cancelled (Isaac, 31 Dec 2026). UNCONFIRMED which card/account this fee is on; shown here on the 8771 debit card until Isaac confirms. Pays arnona/electric/gas and Rami Levy.', '', '', '2026-12-31: Isaac reported ₪7,90/month bank debit fee, not negotiable unless cancel. Card attribution unconfirmed.', '2026-12-31', 'Isaac 2026-12-31 (fee); card attribution unconfirmed'],
+    // Batch 4: Isaac confirmed 2026-12-31 the ₪7,90/month fee IS his 8771
+    // debit card, not negotiable unless cancelled. Existing sheets get the
+    // confirmed wording via upsert-on-load in index.html, only from the
+    // batch-3 UNCONFIRMED state or the original seed state.
+    ['card-8771', 'Bank debit', '8771', 'Debit card', '', 7.90, 'Bank debit fee ₪7,90/month on the 8771 debit card — not negotiable unless cancelled (Isaac confirmed 31 Dec 2026). Pays arnona/electric/gas and Rami Levy.', '*2407 (Hapoalim)', '', '2026-12-31: Isaac reported ₪7,90/month bank debit fee, not negotiable unless cancel; confirmed same day it is the 8771 debit card.', '2026-12-31', 'Isaac 2026-12-31 (fee and card confirmed)'],
   ],
   Recurring: [
     ['rec-rent', 'Rent', 3800, 'monthly', '2026-10', 1, '🏠 Housing', 'bank', '2026-12-30', 'Bank confirmation letters Nov/Dec 2026 in Drive'],
@@ -52,7 +52,7 @@ const SEED = {
   Meta: [
     ['meta-q4-2026', 'Expenses Q4 2026', '2026-12-30', 'q4-2026-reconciliation.md from Drive documents', 'Partial', 'Oct documented ₪10.326,00 excl. rent (no bank letter); Nov ₪16.851,44; Dec ₪13.998,75; savings Oct/Nov ₪2.400, Dec ₪3.600'],
     ['meta-portfolio', 'Portfolio', '2026-12-24', 'Holdings tracker 2026-12-24 (Mizrahi/Psagot screenshots)', 'Yes', 'Seeded 2026-12-30 at Isaac request: Mizrahi bonds+ETFs, Psagot VWRP/SCHD/More/Invesco, cash buffers, England reserve. Hapoalim cross-ref only (Manual tab).'],
-    ['meta-savings', 'Savings', '2026-12-30', 'Isaac confirmed mapping + balances 2026-12-30; Harel PDFs Oct-Nov 2026 in Drive', 'Yes', 'Harel gemel mapped by account last-4 (Meital 2584, Isaac (Yitsy) 5667, Ayala 5730, Shulamit 7562; adult accounts are separate, in each name, same shared goal), total ₪181.930 at 2026-12-30, girls separate ₪86.487, adults ₪95.443, ₪600/month each. Pension + keren hishtalmut full picture remains Oct/Nov 2026, labelled as-of.'],
+    ['meta-savings', 'Savings', '2026-12-30', 'Isaac confirmed mapping + balances 2026-12-30; Harel PDFs Oct-Nov 2026 in Drive', 'Yes', 'Harel gemel mapped by account last-4 (Meital 2584, Isaac (Yitsy) 5667, Ayala 5730, Shulamit 7562; adult accounts are separate, in each name, same shared goal), Shulamit and Yitsy ₪95.443, Ayala ₪49.535, Meital ₪36.952 at 2026-12-30 (three separate figures, no all-four total), ₪600/month each. Pension + keren hishtalmut full picture remains Oct/Nov 2026, labelled as-of.'],
     ['meta-harel-dec-screenshot', 'Harel gemel Dec screenshot', '2026-12-30', 'Isaac confirmed mapping + balances 2026-12-30', 'Yes', 'Mapping resolved 2026-12-30: the three accounts in the 2026-12-24 screenshot (₪85.326 / ₪49.157 / ₪36.669, total ₪171.151) were Isaac (Yitsy) (ending 5667), Ayala (5730) and Meital (2584). Shulamit (7562) was the fourth account, not in that screenshot total. Balances updated to 2026-12-30 in Savings tab.'],
     ['meta-cards', 'Cards', '2026-12-30', 'Q4 statements + Isaac Isracard call', 'Yes', '4646 cancellation requested; Cellcom to move to 2231'],
   ],
