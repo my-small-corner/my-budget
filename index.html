@@ -290,6 +290,44 @@
   ::-webkit-scrollbar { width: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+
+  /* BATCH 3: portfolio polish + 200k page */
+  .stat-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .pf-alloc { display:flex; height:10px; border-radius:99px; overflow:hidden; background:var(--surface3); margin:6px 0 18px; }
+  .pf-alloc-inv { background:linear-gradient(90deg,var(--accent2),#a5b4fc); }
+  .pf-alloc-buf { background:linear-gradient(90deg,var(--accent),#34d399); }
+  .pf-group { border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; margin-bottom:16px; background:var(--surface2); }
+  .pf-group-hd { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:4px; }
+  .pf-group-title { font-size:14px; font-weight:700; letter-spacing:0.2px; }
+  .pf-group-total { font-family:'Instrument Serif',serif; font-size:24px; letter-spacing:-0.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .pf-group-sub { font-size:11.5px; color:var(--text-dim); margin-bottom:10px; }
+  .pf-sharebar { height:5px; background:var(--surface3); border-radius:99px; overflow:hidden; margin-bottom:8px; }
+  .pf-sharebar > div { height:100%; border-radius:99px; }
+  .pf-row { display:grid; grid-template-columns:1fr auto; gap:14px; padding:10px 8px; border-bottom:1px solid var(--border); border-radius:6px; align-items:start; }
+  .pf-row:last-child { border-bottom:none; }
+  .pf-row:hover { background:var(--surface3); }
+  .pf-name { font-size:13.5px; font-weight:600; }
+  .pf-meta { font-size:11.5px; color:var(--text-muted); margin-top:2px; }
+  .pf-note { font-size:11px; color:var(--text-dim); margin-top:2px; line-height:1.45; }
+  .pf-chip { display:inline-block; padding:1px 8px; border-radius:99px; font-size:10px; font-weight:600; background:rgba(129,140,248,0.13); color:var(--accent2); margin-right:6px; vertical-align:1px; }
+  .pf-chip.buf { background:rgba(110,231,183,0.12); color:var(--accent); }
+  .pf-val { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .pf-val strong { font-size:15px; }
+  .pf-val .share { font-size:11px; color:var(--text-muted); margin-left:6px; }
+  .pf-asof { font-size:11px; color:var(--yellow); margin-top:2px; }
+  .trail-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .trail-table th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-dim); font-weight:500; padding:8px 10px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  .trail-table td { padding:10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .trail-table tr:last-child td { border-bottom:none; }
+  .trail-table .num { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:600; }
+  .trail-table th.num { text-align:right; }
+  .trail-tag { display:inline-block; padding:1px 8px; border-radius:99px; font-size:10px; font-weight:700; white-space:nowrap; }
+  .trail-confirmed { background:rgba(110,231,183,0.13); color:var(--accent); }
+  .trail-reported { background:rgba(251,191,36,0.13); color:var(--yellow); }
+  .trail-estimated { background:rgba(129,140,248,0.13); color:var(--accent2); }
+  .trail-planned { background:rgba(244,114,182,0.13); color:#f472b6; }
+  .trail-src { font-size:11px; color:var(--text-dim); margin-top:2px; }
+  @media (max-width: 900px) { .stat-grid-3 { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -318,6 +356,7 @@
       <div class="nav-item" onclick="showView('expenses')"><span class="icon">⊟</span> Expenses</div>
       <div class="nav-item" onclick="showView('savings')"><span class="icon">🏦</span> Savings</div>
       <div class="nav-item" onclick="showView('portfolio')"><span class="icon">📈</span> Portfolio</div>
+      <div class="nav-item" onclick="showView('trail200k')"><span class="icon">🧾</span> £200k Trail</div>
       <div class="nav-item" onclick="showView('recurring')"><span class="icon">↻</span> Recurring</div>
       <div class="nav-item" onclick="showView('cards')"><span class="icon">💳</span> Cards</div>
       <div class="nav-item" onclick="showView('charts')"><span class="icon">◎</span> Charts</div>
@@ -339,7 +378,7 @@
     <div style="padding:0 16px 8px;">
       <button onclick="doLogout()" style="width:100%;background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px;color:var(--text-dim);font-family:inherit;font-size:12px;cursor:pointer;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-dim)'">⎋ Logout</button>
     </div>
-    <div style="text-align:center;padding:4px 0 4px;font-size:10px;color:var(--text-dim);letter-spacing:0.5px;">v7.2</div>
+    <div style="text-align:center;padding:4px 0 4px;font-size:10px;color:var(--text-dim);letter-spacing:0.5px;">v7.3</div>
   </aside>
 
   <main class="main">
@@ -353,11 +392,10 @@
       <div class="cc-bar" id="cc-bar"></div>
       <div id="bim-bar-wrap"></div>
       <div id="rec-banner-wrap"></div>
-      <div class="stat-grid">
-        <div class="stat-card income"><div class="stat-label">Monthly Income</div><div class="stat-value" id="s-income">₪0</div><div class="stat-sub">Net salary</div></div>
-        <div class="stat-card expense"><div class="stat-label">Total Expenses</div><div class="stat-value" id="s-expenses">₪0</div><div class="stat-sub" id="s-count">0 items</div></div>
-        <div class="stat-card savings"><div class="stat-label">Remaining</div><div class="stat-value" id="s-remaining">₪0</div><div class="stat-sub" id="s-rem-lbl">—</div></div>
-        <div class="stat-card rate"><div class="stat-label">Bank Balance</div><div class="stat-value" id="s-bank" style="color:var(--accent2);">₪0</div><div class="stat-sub">Current balance</div></div>
+      <div class="stat-grid stat-grid-3">
+        <div class="stat-card income"><div class="stat-label">Monthly Income</div><div class="stat-value" id="s-income">₪21.500</div><div class="stat-sub" id="s-income-sub">Income 1 ₪6.000 + Income 2 ₪15.500</div></div>
+        <div class="stat-card expense"><div class="stat-label">Total Expenses</div><div class="stat-value" id="s-expenses">—</div><div class="stat-sub" id="s-count">No data yet — not reconciled</div></div>
+        <div class="stat-card rate"><div class="stat-label">Bank Balance (Hapoalim)</div><div class="stat-value" id="s-bank" style="color:var(--accent2);">—</div><div class="stat-sub" id="s-bank-sub">From your 11th data-day entry</div></div>
       </div>
       <div class="content-grid" style="align-items:stretch;">
         <div style="display:flex;flex-direction:column;gap:18px;">
@@ -464,13 +502,13 @@
       <!-- TOTAL -->
       <div class="savings-total-card">
         <div>
-          <div class="savings-total-label">💰 Total Savings (all accounts)</div>
-          <div class="savings-total-value" id="sav-total">₪0</div>
-          <div class="savings-total-sub" id="sav-total-monthly">₪0/month combined</div>
+          <div class="savings-total-label">💰 Kupat gemel total (all four, from sheet)</div>
+          <div class="savings-total-value" id="sav-total">—</div>
+          <div class="savings-total-sub" id="sav-total-monthly">Loading sheet balances…</div>
         </div>
         <div style="text-align:right;">
           <div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">Monthly contributions</div>
-          <div style="font-size:22px;font-family:'Instrument Serif',serif;color:var(--text-muted);" id="sav-contributions">₪0</div>
+          <div style="font-size:22px;font-family:'Instrument Serif',serif;color:var(--text-muted);" id="sav-contributions">—</div>
         </div>
       </div>
       <!-- 4 ACCOUNT CARDS -->
@@ -502,12 +540,12 @@
       </div>
       <div class="savings-total-card">
         <div>
-          <div class="savings-total-label" id="pf-title">📈 Investments</div>
-          <div class="savings-total-value" id="pf-total">₪0</div>
-          <div class="savings-total-sub" id="pf-sub">—</div>
+          <div class="savings-total-label" id="pf-title">📈 Full portfolio (sheet)</div>
+          <div class="savings-total-value" id="pf-total">—</div>
+          <div class="savings-total-sub" id="pf-sub">Loading sheet holdings…</div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">Equity / Bonds</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">Investments / Buffers</div>
           <div style="font-size:22px;font-family:'Instrument Serif',serif;color:var(--text-muted);" id="pf-split">—</div>
         </div>
       </div>
@@ -538,6 +576,76 @@
           <button class="btn-add" onclick="pfAdd()">+ Add</button>
         </div>
         <p style="font-size:12px;color:var(--text-dim);margin-top:10px;">Kept separate from your monthly budget. The children's Kupat Gemel stay in Savings, so nothing is counted twice.</p>
+      </div>
+    </div>
+
+
+    <!-- 200K PAPER TRAIL -->
+    <div class="view" id="view-trail200k">
+      <div class="page-header">
+        <h2>£200k Paper Trail</h2>
+        <p>Where the inherited ~£200k went, so it never gets lost. Inherited pot only — new monthly investing (₪1.200 Psagot + ₪600 × 4 kupat gemel) and the girls' money are kept separate and are not in these figures. Updated quarterly with the finance review, from screenshots — these are dated snapshots, not live prices.</p>
+      </div>
+      <div class="stat-grid stat-grid-3">
+        <div class="stat-card income"><div class="stat-label">Put in (cost, Nov 2026)</div><div class="stat-value">£198.110,77</div><div class="stat-sub">Reconstruction as of 20–22 Nov 2026</div></div>
+        <div class="stat-card rate"><div class="stat-label">Worth 20–22 Nov 2026</div><div class="stat-value">£192.740,59</div><div class="stat-sub">Before currency-measurement effects</div></div>
+        <div class="stat-card expense"><div class="stat-label">Difference then</div><div class="stat-value">−£5.370,18</div><div class="stat-sub">−2,7% at that date</div></div>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:18px;">
+        <span class="trail-tag trail-confirmed">Confirmed</span> document / screenshot &nbsp;
+        <span class="trail-tag trail-reported">Reported</span> Isaac said so &nbsp;
+        <span class="trail-tag trail-estimated">Estimated</span> derived &nbsp;
+        <span class="trail-tag trail-planned">Planned</span> decided, not done yet
+      </p>
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-header"><span class="panel-title">Buckets — cost vs worth (20–22 Nov 2026)</span></div>
+        <div style="overflow-x:auto;"><table class="trail-table">
+          <thead><tr><th>Bucket</th><th class="num">Put in / cost</th><th class="num">Worth then</th><th class="num">Difference</th><th>Date · source · label</th></tr></thead>
+          <tbody>
+            <tr><td>Barclays family savings £26.545,17 + current account £267,23<div class="trail-src">England reserve; still reported as ~£26.000 on 24 Dec 2026 (rounded)</div></td><td class="num">£26.812,40</td><td class="num">£26.812,40</td><td class="num">£0</td><td>Nov 2026<div class="trail-src">Barclays screenshots</div><span class="trail-tag trail-confirmed">Confirmed</span></td></tr>
+            <tr><td>Mizrahi investments<div class="trail-src">Bought 22–24 Jun 2026: Rabobank 4,55% £25.957,50 · Goldman 3,125% £24.582,50 · IS15 £30.128,35 · VUSA £9.974,25 · CNX1 £9.244,90. Two small residual bond lines worth £529,14 in Nov, no cost on record.</div></td><td class="num">£99.887,50</td><td class="num">£95.366,76</td><td class="num">−£4.520,74</td><td>20 Nov 2026<div class="trail-src">Mizrahi holdings</div><span class="trail-tag trail-confirmed">Confirmed</span></td></tr>
+            <tr><td>Conversion to shekels<div class="trail-src">£61.441,72 → ₪255.095,38 at 4,1538; carried at cost in the Nov table. Where it went is the timeline below.</div></td><td class="num">£61.441,72</td><td class="num">£61.441,72</td><td class="num">£0</td><td>30 Oct 2026<div class="trail-src">Conversion record</div><span class="trail-tag trail-confirmed">Confirmed</span></td></tr>
+            <tr><td>Psagot<div class="trail-src">VWRP 67 shares £9.792,72 · SCHD 2 shares £54,37 · cash £122,06</div></td><td class="num">£9.969,15</td><td class="num">£9.119,71</td><td class="num">−£849,44</td><td>Nov 2026<div class="trail-src">Psagot holdings</div><span class="trail-tag trail-confirmed">Confirmed</span></td></tr>
+            <tr><td><strong>Total</strong><div class="trail-src">£198k not £200k: Isaac reports he used his UK card for a few things. The Nov gap vs £200k also included ~£3.400 currency measurement shift (4,1538 → ~4,395 implied) — only matters if shekels go back into pounds.</div></td><td class="num"><strong>£198.110,77</strong></td><td class="num"><strong>£192.740,59</strong></td><td class="num"><strong>−£5.370,18 (−2,7%)</strong></td><td>20–22 Nov 2026<div class="trail-src">Nov reconstruction; UK-card use reported, not document-checked</div><span class="trail-tag trail-reported">Reported</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-header"><span class="panel-title">Timeline — where the conversion money went (₪255.095,38, arrived 30 Oct 2026)</span></div>
+        <div style="overflow-x:auto;"><table class="trail-table">
+          <thead><tr><th>Date</th><th class="num">Amount</th><th>Where</th><th>Source · label</th></tr></thead>
+          <tbody>
+            <tr><td>30 Oct 2026</td><td class="num">₪255.095,38</td><td>Conversion landed (£61.441,72 at 4,1538)</td><td>Conversion record<div><span class="trail-tag trail-confirmed">Confirmed</span></div></td></tr>
+            <tr><td>1 Nov 2026</td><td class="num">₪96.000</td><td>To Hapoalim; Leumi car loan cleared<div class="trail-src">Whether any of this remains in Hapoalim is not separated — do not double-count the Hapoalim buffer in this trail.</div></td><td>Isaac<div><span class="trail-tag trail-reported">Reported</span> <span class="trail-tag trail-confirmed">Confirmed done</span></div></td></tr>
+            <tr><td>1 Nov 2026</td><td class="num">₪1.000</td><td>Ayala</td><td>Isaac<div><span class="trail-tag trail-confirmed">Confirmed done</span></div></td></tr>
+            <tr><td>2 Nov 2026</td><td class="num">₪6.000</td><td>Ayala</td><td>Receipt exists<div><span class="trail-tag trail-confirmed">Confirmed</span></div></td></tr>
+            <tr><td>3 Nov 2026</td><td class="num">₪20.500</td><td>Shulamit — then ₪20.566 slip on 6 Nov 2026 from Shulamit's Mizrahi to Migdal keren hishtalmut<div class="trail-src">This was Shulamit's 2026 deposit — made.</div></td><td>Transfer + Migdal slip<div><span class="trail-tag trail-confirmed">Confirmed done</span></div></td></tr>
+            <tr><td>20 Nov + 24 Dec 2026</td><td class="num">₪131.639,36</td><td>Still in Mizrahi current account<div class="trail-src">Outflows ₪123.500; ₪255.095,38 − ₪123.500 = ₪131.595,38, within ₪44 of the balance (interest/fees/rounding).</div></td><td>Mizrahi screenshots<div><span class="trail-tag trail-confirmed">Confirmed</span> <span class="trail-tag trail-estimated">₪44 gap estimated</span></div></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-header"><span class="panel-title">Planned next moves for the ₪131.639,36</span></div>
+        <div style="overflow-x:auto;"><table class="trail-table">
+          <thead><tr><th>When</th><th class="num">Amount</th><th>Move</th><th>Source · label</th></tr></thead>
+          <tbody>
+            <tr><td>2027 deposit</td><td class="num">₪20.000</td><td>Stays in Mizrahi for Shulamit's 2027 keren hishtalmut<div class="trail-src">Isaac said ~₪20.500 in Nov, Dec plan says ₪20.000 — confirm exact amount when depositing.</div></td><td>Decided 24 Dec 2026<div><span class="trail-tag trail-planned">Planned</span></div></td></tr>
+            <tr><td>—</td><td class="num">₪5.000</td><td>Cash cushion stays in Mizrahi</td><td>Decided 24 Dec 2026<div><span class="trail-tag trail-planned">Planned</span></div></td></tr>
+            <tr><td>Late Jan / Feb 2027</td><td class="num">₪106.639</td><td>To Psagot, all at once: ₪89.000 Invesco FTSE All-World + ₪4.000 More + ₪13.639 SCHD<div class="trail-src">Isaac does the transfer and purchases himself. Timing relaxed 28 Dec 2026 — no rush.</div></td><td>Decided 24 Dec, timing relaxed 28 Dec 2026<div><span class="trail-tag trail-planned">Planned</span></div></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Newer December figures (24 Dec 2026 screenshots)</span></div>
+        <div style="overflow-x:auto;"><table class="trail-table">
+          <thead><tr><th>Date</th><th class="num">Amount</th><th>What</th><th>Source · label</th></tr></thead>
+          <tbody>
+            <tr><td>24 Dec 2026</td><td class="num">₪412.806</td><td>Mizrahi investments<div class="trail-src">Bonds Rabobank £24.579,50 + Goldman £23.607,75 (plus accrued ~£713 total) · IS15 £29.865,80 · VUSA £10.193,70 · CNX1 £8.801,10. Full dated rows are on the Portfolio page.</div></td><td>Mizrahi screenshots / holdings tracker<div><span class="trail-tag trail-confirmed">Confirmed</span></div></td></tr>
+            <tr><td>24 Dec 2026</td><td class="num">~₪42.300</td><td>Psagot total — <strong>includes new monthly money</strong><div class="trail-src">Invesco 20 units ₪598,40, More ₪299,98 and the ₪1.200/month plan are new contributions, not inherited pot. Kept separate here so the trail still adds up.</div></td><td>Psagot screenshots<div><span class="trail-tag trail-confirmed">Confirmed</span></div></td></tr>
+            <tr><td>24 Dec 2026</td><td class="num">~£26.000</td><td>England / Barclays reserve (rounded; Nov detail £26.545,17 + £267,23)</td><td>Isaac<div><span class="trail-tag trail-reported">Reported</span></div></td></tr>
+            <tr><td>27 Dec 2026</td><td class="num">~₪2.000</td><td>Hapoalim buffer after a ₪1.000 electricity bill; target ₪20.000 over 6–10 months<div class="trail-src">Everyday buffer, shown on the Dashboard from the 11th data-day entry — not part of the inherited-pot total above.</div></td><td>Isaac<div><span class="trail-tag trail-reported">Reported</span></div></td></tr>
+          </tbody>
+        </table></div>
       </div>
     </div>
 
@@ -669,11 +777,11 @@
         <div class="sett-sect">
           <h3>Income & Security</h3>
           <div class="sett-row">
-            <div class="sett-info"><label>Monthly Salary (₪)</label><p>Your net monthly income after tax</p></div>
+            <div class="sett-info"><label>Monthly Income (₪)</label><p>Income 1 ₪6.000 + Income 2 ₪15.500 = ₪21.500 (Isaac, 31 Dec 2026)</p></div>
             <input class="inc-inp" id="inc-inp" type="text" placeholder="0" inputmode="numeric" onblur="liveFormat(this)">
           </div>
           <div class="sett-row">
-            <div class="sett-info"><label>Current Bank Balance (₪)</label><p>Your main account balance right now</p></div>
+            <div class="sett-info"><label>Current Bank Balance (₪)</label><p>Dashboard Bank Balance reads the Manual tab Hapoalim entry from your 11th data day, with its date. This box is the old browser-only value.</p></div>
             <input class="inc-inp" id="bank-inp" type="text" placeholder="0" inputmode="numeric" style="color:var(--accent2);" onblur="liveFormat(this)">
           </div>
           <div class="sett-row">
@@ -794,8 +902,10 @@ Object.defineProperty(window,'CATS',{get:()=>getCats()});
 // ═══════════════════════════════════════
 // STATE
 // ═══════════════════════════════════════
+const INCOME_LINES = [6000, 15500]; // Isaac 2026-12-31; owner split unconfirmed, labelled neutrally
+const INCOME_TOTAL = INCOME_LINES.reduce((a,b)=>a+b,0); // ₪21.500
 let S = {
-  salary: 0,
+  salary: INCOME_TOTAL,
   bankBalance: 0,
   ccDate: 10,
   catBudgets: {},
@@ -822,6 +932,7 @@ function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(
 
 function loadLocal(){
   try{ const s=localStorage.getItem('yitsy_settings'); if(s) S={...S,...JSON.parse(s)}; }catch(e){}
+  if(!S.salary) S.salary = INCOME_TOTAL;
   if(!S.cur) S.cur=curKey();
 }
 function saveLocal(){
@@ -897,7 +1008,7 @@ function showView(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById('view-'+id).classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  const map={dashboard:0,expenses:1,savings:2,portfolio:3,recurring:4,cards:5,charts:6,history:7,advisor:8,settings:9};
+  const map={dashboard:0,expenses:1,savings:2,portfolio:3,trail200k:4,recurring:5,cards:6,charts:7,history:8,advisor:9,settings:10};
   document.querySelectorAll('.nav-item')[map[id]]?.classList.add('active');
   if(id==='charts') renderCharts();
   if(id==='history') renderHistory();
@@ -1018,8 +1129,7 @@ function expRow(e){
 function renderDash(){
   const es = currentExpenses;
   const total = es.reduce((a,e)=>a+e.amount,0);
-  const income = S.salary, rem = income - total;
-  const rate = income>0 ? Math.round((rem/income)*100) : 0;
+  const income = INCOME_TOTAL;
   const ccT = es.filter(e=>e.type==='cc').reduce((a,e)=>a+e.amount,0);
   const bimT = es.filter(e=>e.type==='bim').reduce((a,e)=>a+e.amount,0);
   const {m} = parseKey(S.cur);
@@ -1038,12 +1148,11 @@ function renderDash(){
 
   const noData = es.length === 0;
   document.getElementById('s-income').textContent = fmt(income);
+  document.getElementById('s-income-sub').textContent = `Income 1 ${fmt(INCOME_LINES[0])} + Income 2 ${fmt(INCOME_LINES[1])}`;
   document.getElementById('s-expenses').textContent = noData ? '—' : fmt(total);
   document.getElementById('s-count').textContent = noData ? 'No data yet — not reconciled' : es.length+' item'+(es.length!==1?'s':'');
-  document.getElementById('s-remaining').textContent = noData ? '—' : fmt(rem);
-  document.getElementById('s-rem-lbl').textContent = noData ? 'Nothing loaded for this month yet' : (rem<0 ? '⚠ Over budget!' : `${fmt(income)} - ${fmt(total)}`);
   renderRecBanner();
-  document.getElementById('s-bank').textContent = fmt(S.bankBalance);
+  renderManualBank();
 
   const dl = document.getElementById('dash-list');
   dl.innerHTML = es.length
@@ -1305,9 +1414,8 @@ function renderSavings() {
     totalMonthly += data[a.id].monthly || 0;
   });
 
-  document.getElementById('sav-total').textContent = fmt(totalBalance);
-  document.getElementById('sav-total-monthly').textContent = fmt(totalMonthly) + '/month combined';
-  document.getElementById('sav-contributions').textContent = fmt(totalMonthly) + '/mo';
+  // Header total comes from the sheet (renderSeededSavings) so it cannot
+  // contradict the dated balances below; local cards are fallback only.
 
   // Render account cards — combined couple card + individual kids
   const yitsy = data['yitsy'], shula = data['shulamit'];
@@ -1519,11 +1627,8 @@ function renderPortfolio(){
   const eqPct = total>0 ? Math.round(growth/total*100) : 0;
   const bdPct = total>0 ? Math.round(bonds/total*100) : 0;
   const othPct = otherAmt>0 ? Math.max(0, 100-eqPct-bdPct) : 0;
-  const plats = [...new Set(items.map(h=>h.platform||'Other'))];
-  document.getElementById('pf-title').textContent = '📈 ' + (plats.length ? plats.join(' + ') + ' investments' : 'Investments');
-  document.getElementById('pf-total').textContent = fmt(total);
-  document.getElementById('pf-sub').textContent = `${items.length} holdings · values as of the dates shown, not today's valuation`;
-  document.getElementById('pf-split').textContent = `${eqPct}% equity / ${bdPct}% bonds` + (othPct ? ` / ${othPct}% cash & other` : '');
+  // Header total comes from the sheet (renderSeededPortfolio); the local
+  // snapshot below is the older browser-only fallback view.
   document.getElementById('pf-by-platform').innerHTML = pfBars(Object.entries(byPlat).map(([k,v],i)=>[k,v,PF_PLAT_COLORS[i%PF_PLAT_COLORS.length]]), total);
   document.getElementById('pf-by-type').innerHTML = pfBars(Object.entries(byType).map(([k,v])=>[(PF_TYPES[k]||PF_TYPES.cash).label, v, (PF_TYPES[k]||PF_TYPES.cash).color]), total);
 
@@ -1940,6 +2045,50 @@ async function dataGet(tab){
   if(!res.ok || data.error) throw new Error(data.error || ('HTTP ' + res.status));
   return data.rows || [];
 }
+async function dataUpsert(tab, row){
+  const res = await apiFetch('/api/data', {
+    method:'POST', headers: authHeaders({'Content-Type':'application/json'}),
+    body: JSON.stringify({action:'upsert', tab, row})
+  });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok || data.error) throw new Error(data.error || ('HTTP ' + res.status));
+  return data;
+}
+// Dashboard Bank Balance: latest Manual-tab Hapoalim entry (11th data day),
+// shown with its as-of date. Never a fake ₪0.
+let manualBankCache = null, manualBankLoading = false;
+async function renderManualBank(){
+  const valEl = document.getElementById('s-bank');
+  const subEl = document.getElementById('s-bank-sub');
+  if(!valEl || !subEl) return;
+  if(manualBankCache){
+    valEl.textContent = fmt(manualBankCache.value);
+    subEl.textContent = `Hapoalim · entered ${manualBankCache.asOf} (11th data day)`;
+    return;
+  }
+  valEl.textContent = '—';
+  subEl.textContent = 'Loading Hapoalim entry…';
+  if(manualBankLoading) return;
+  manualBankLoading = true;
+  try{
+    const rows = await dataGet('Manual');
+    const hap = rows.filter(r=>r.ID==='manual-hapoalim' || /hapoalim/i.test(r.Item||''))
+      .sort((a,b)=>String(b.AsOf||'').localeCompare(String(a.AsOf||'')))[0];
+    const v = hap ? parseFloat(hap.Value) : NaN;
+    if(hap && !isNaN(v)){
+      manualBankCache = { value: v, asOf: hap.AsOf || '—' };
+      valEl.textContent = fmt(v);
+      subEl.textContent = `Hapoalim · entered ${manualBankCache.asOf} (11th data day)`;
+    } else {
+      valEl.textContent = '—';
+      subEl.textContent = 'No Hapoalim entry yet — add it on the 11th';
+    }
+  }catch(e){
+    valEl.textContent = '—';
+    subEl.textContent = 'Could not load Hapoalim entry';
+  }
+  manualBankLoading = false;
+}
 async function seedData(){
   const btn = document.getElementById('seed-btn');
   const status = document.getElementById('seed-status');
@@ -1955,6 +2104,7 @@ async function seedData(){
     const r = data.result || {};
     const q4 = r.ExpensesQ4 || {added:0, skipped:0};
     const msg = `Done ✓ Q4 lines added: ${q4.added}, already there: ${q4.skipped}. Portfolio added: ${(r.Portfolio||{}).added||0}, Savings added: ${(r.Savings||{}).added||0}, Cards added: ${(r.Cards||{}).added||0}, Recurring added: ${(r.Recurring||{}).added||0}.`;
+    manualBankCache = null;
     if(status) status.textContent = msg;
     showToast('Reconciled data loaded ✓');
     await loadExpenses();
@@ -1996,11 +2146,49 @@ async function renderSeededPortfolio(){
   try{ rows = await dataGet('Portfolio'); }catch(e){ box.innerHTML=''; return; }
   if(!rows.length){ box.innerHTML = `<div class="panel" style="margin-bottom:18px;"><p style="font-size:13px;color:var(--text-muted);margin:0 0 12px;">Full portfolio not loaded yet. Load the reconciled data once — safe to press twice.</p><button class="btn-add" onclick="seedData().then(renderSeededPortfolio)">Load reconciled data (Q4, portfolio, savings, cards)</button></div>`; return; }
   const total = rows.reduce((a,r)=>a+(parseFloat(r.ValueILS)||0),0);
+  const groups = {};
+  rows.forEach(r=>{ const g = r.Group || 'Other'; (groups[g] = groups[g] || []).push(r); });
+  const groupTotal = g => (groups[g]||[]).reduce((a,r)=>a+(parseFloat(r.ValueILS)||0),0);
+  const invTotal = groupTotal('Investments'), bufTotal = groupTotal('Buffers & cash');
+  const invPct = total>0 ? Math.round(invTotal/total*100) : 0;
+  const bufPct = total>0 ? 100-invPct : 0;
+  // Header from sheet rows, so it always matches the panel below.
+  const titleEl = document.getElementById('pf-title'), totalEl = document.getElementById('pf-total'),
+        subEl = document.getElementById('pf-sub'), splitEl = document.getElementById('pf-split');
+  if(titleEl) titleEl.textContent = '📈 Full portfolio (sheet)';
+  if(totalEl) totalEl.textContent = fmt(total);
+  if(subEl) subEl.textContent = `Investments ${fmt(invTotal)} · Buffers & cash ${fmt(bufTotal)} · dated snapshots, not today's valuation`;
+  if(splitEl) splitEl.textContent = `${invPct}% / ${bufPct}%`;
+  const groupHtml = Object.entries(groups).map(([g, rs])=>{
+    const gTotal = rs.reduce((a,r)=>a+(parseFloat(r.ValueILS)||0),0);
+    const gPct = total>0 ? Math.round(gTotal/total*100) : 0;
+    const isBuf = g === 'Buffers & cash';
+    const barCol = isBuf ? 'var(--accent)' : 'var(--accent2)';
+    const lines = [...rs].sort((a,b)=>(parseFloat(b.ValueILS)||0)-(parseFloat(a.ValueILS)||0)).map(r=>{
+      const v = parseFloat(r.ValueILS);
+      const share = (!isNaN(v) && total>0) ? (v/total*100).toFixed(1).replace('.',',') + '%' : '';
+      const meta = [r.Units ? r.Units + ' units' : '', r.AvgCost ? 'avg cost ' + r.AvgCost + ' ' + (r.Currency||'') : '', r.Ticker || ''].filter(Boolean).join(' · ');
+      return `<div class="pf-row">
+        <div><div class="pf-name"><span class="pf-chip${isBuf?' buf':''}">${esc(r.Platform||'—')}</span>${esc(r.Holding)}</div>
+        ${meta ? `<div class="pf-meta">${esc(meta)}</div>` : ''}
+        ${r.Note ? `<div class="pf-note">${esc(r.Note)}</div>` : ''}</div>
+        <div class="pf-val"><strong>${isNaN(v) ? '—' : fmt(v)}</strong>${share ? `<span class="share">${share}</span>` : ''}
+        <div class="pf-asof">as of ${esc(r.AsOf || '—')}</div></div>
+      </div>`;
+    }).join('');
+    return `<div class="pf-group">
+      <div class="pf-group-hd"><span class="pf-group-title">${isBuf ? '🛟' : '📈'} ${esc(g)}</span><span class="pf-group-total">${fmt(gTotal)}</span></div>
+      <div class="pf-group-sub">${gPct}% of portfolio · ${rs.length} row${rs.length!==1?'s':''}, largest first · full numbers, dated</div>
+      <div class="pf-sharebar"><div style="width:${gPct}%;background:${barCol};"></div></div>
+      ${lines}
+    </div>`;
+  }).join('');
   box.innerHTML = `<div class="panel" style="margin-bottom:18px;">
     <div class="panel-header"><span class="panel-title">Full portfolio (sheet, dated snapshots — not today's valuation)</span></div>
-    ${seededGroupTable(rows, 'Holding', 'ValueILS', r=>[r.Platform, r.Units ? r.Units + ' units' : '', r.AvgCost ? 'avg cost ' + r.AvgCost + ' ' + (r.Currency||'') : '', r.Ticker || ''].filter(Boolean).join(' · '))}
-    <div style="display:flex;justify-content:space-between;gap:12px;padding-top:10px;font-size:14px;"><span><strong>Seeded total</strong> <span style="color:var(--text-dim);font-size:12px;">(Hapoalim excluded — see Manual tab)</span></span><strong style="font-variant-numeric:tabular-nums;">${fmt(total)}</strong></div>
-    <p style="font-size:12px;color:var(--text-dim);margin:10px 0 0;">Local snapshot holdings below are the older browser-only view, kept as fallback.</p>
+    <div class="pf-alloc" title="Investments vs buffers"><div class="pf-alloc-inv" style="width:${invPct}%;"></div><div class="pf-alloc-buf" style="width:${bufPct}%;"></div></div>
+    ${groupHtml}
+    <div style="display:flex;justify-content:space-between;gap:12px;padding-top:4px;font-size:14px;"><span><strong>Seeded total</strong> <span style="color:var(--text-dim);font-size:12px;">(Hapoalim excluded — see Manual tab / Dashboard)</span></span><strong style="font-variant-numeric:tabular-nums;">${fmt(total)}</strong></div>
+    <p style="font-size:12px;color:var(--text-dim);margin:10px 0 0;">Local snapshot holdings below are the older browser-only view, kept as fallback. Pension, keren hishtalmut and kupat gemel are in Savings, so nothing is counted twice.</p>
   </div>`;
 }
 // One combined presentation box for a set of savings rows: headline total
@@ -2043,6 +2231,15 @@ async function renderSeededSavings(){
   const rest = rows.filter(r=>!isAdultGemel(r) && !isGirlsGemel(r));
   const gemel = rows.filter(r=>(r.Group||'').startsWith('Harel kupat gemel'));
   const gemelTotal = gemel.reduce((a,r)=>a+(parseFloat(r.Balance)||0),0);
+  const adultsTotal = adults.reduce((a,r)=>a+(parseFloat(r.Balance)||0),0);
+  const girlsTotal = girls.reduce((a,r)=>a+(parseFloat(r.Balance)||0),0);
+  const monthlyTotal = gemel.reduce((a,r)=>a+(parseFloat(r.MonthlyDeposit)||0),0);
+  const savTotalEl = document.getElementById('sav-total');
+  const savSubEl = document.getElementById('sav-total-monthly');
+  const savContribEl = document.getElementById('sav-contributions');
+  if(savTotalEl) savTotalEl.textContent = fmt(gemelTotal);
+  if(savSubEl) savSubEl.textContent = `Isaac & Shulamit combined ${fmt(adultsTotal)} · girls separate ${fmt(girlsTotal)} · sheet balances, dated below`;
+  if(savContribEl) savContribEl.textContent = fmt(monthlyTotal) + '/mo';
   box.innerHTML = `<div class="panel" style="margin-bottom:18px;">
     <div class="panel-header"><span class="panel-title">Harel funds & full picture (sheet, dated — gemel 30 Dec 2026, pension/hishtalmut Oct/Nov 2026)</span></div>
     ${seededSavingsBox('Isaac & Shulamit — Harel kupat gemel (combined)', 'Two separate accounts, one in each name, same shared goal — shown together with the combined total.', adults)}
@@ -2062,6 +2259,24 @@ async function renderCards(){
   if(!cards.length){
     box.innerHTML = `<div class="panel" style="max-width:680px;"><p style="font-size:13px;color:var(--text-muted);margin:0 0 14px;">No cards loaded yet. Load the reconciled data once — it also brings in Q4 2026, Recurring and Manual tabs, and is safe to press twice.</p><button class="btn-add" onclick="seedData().then(renderCards)">Load reconciled data (Q4, portfolio, savings, cards)</button></div>`;
     return;
+  }
+  // Batch 3: Isaac reported a bank debit fee of ₪7,90/month, not negotiable
+  // unless cancelled (2026-12-31). Which card is UNCONFIRMED — shown on the
+  // 8771 debit card as the likely home, clearly labelled, easy to correct
+  // in the sheet. Applied once via upsert, only from the original seed
+  // state (fee ₪0 / "No card fee"), so a later manual correction in the
+  // sheet is never overwritten.
+  const debit = cards.find(c=>c.ID==='card-8771');
+  if(debit && (parseFloat(debit.MonthlyFee)||0)===0 && /^No card fee/.test(debit.FeeStatus||'')){
+    const updated = ['card-8771', debit.Issuer||'Bank debit', debit.Last4||'8771', debit.Kind||'Debit card', debit.ChargeDay||'', 7.90,
+      'Bank debit fee ₪7,90/month — not negotiable unless cancelled (Isaac, 31 Dec 2026). UNCONFIRMED which card/account this fee is on; shown here on the 8771 debit card until Isaac confirms. Pays arnona/electric/gas and Rami Levy.',
+      debit.Phone||'', debit.CallScript||'', '2026-12-31: Isaac reported ₪7,90/month bank debit fee, not negotiable unless cancel. Card attribution unconfirmed.',
+      '2026-12-31', 'Isaac 2026-12-31 (fee); card attribution unconfirmed'];
+    try{
+      await dataUpsert('Cards', updated);
+      const headers = ['ID','Issuer','Last4','Kind','ChargeDay','MonthlyFee','FeeStatus','Phone','CallScript','NegotiationLog','AsOf','Source'];
+      headers.forEach((h,idx)=>{ debit[h] = updated[idx]; });
+    }catch(e){ /* leave original card showing; fee note retries next visit */ }
   }
   box.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">` + cards.map(c=>{
     const fee = parseFloat(c.MonthlyFee) || 0;
@@ -2091,6 +2306,23 @@ function recDue(row, key){
   return (((monthIndex(key)-monthIndex(row.AnchorMonth))%2)+2)%2===0;
 }
 function recPostId(row, key){ return 'recpost-' + row.ID + '-' + key; }
+// A recurring row counts as posted if its recpost line exists, its exact
+// name exists, or a seeded Q4 line already covers it. Q4 seed names differ
+// from Recurring-tab names (one combined gemel line covers four ₪600 rows;
+// "Psagot monthly plan (first run)" vs the longer recurring name), which
+// is why the banner wrongly offered to re-post December 2026.
+function recPosted(row, expenses, key){
+  const id = recPostId(row, key);
+  return expenses.some(e=>{
+    if(e.id===id || e.name===row.Name) return true;
+    const name = e.name || '';
+    if(row.ID.startsWith('rec-gemel-')) return name.startsWith('Kupat gemel savings');
+    if(row.ID==='rec-psagot') return name.startsWith('Psagot monthly plan');
+    if(row.ID==='rec-rent') return name==='Rent' || name.startsWith('Rent (');
+    if(row.ID==='rec-vaad') return name.startsWith('Vaad');
+    return false;
+  });
+}
 function pastEleventh(key){
   const {y,m} = parseKey(key);
   return new Date() >= new Date(y, m, 11);
@@ -2103,7 +2335,7 @@ async function renderRecBanner(){
   let rows;
   try{ rows = await dataGet('Recurring'); }catch(e){ return; }
   const due = rows.filter(r=>recDue(r, S.cur));
-  const missing = due.filter(r=>!currentExpenses.some(e=>e.id===recPostId(r,S.cur) || e.name===r.Name));
+  const missing = due.filter(r=>!recPosted(r, currentExpenses, S.cur));
   if(!missing.length) return;
   const total = missing.reduce((a,r)=>a+(parseFloat(r.Amount)||0),0);
   wrap.innerHTML = `<div class="bim-bar"><span class="lbl">↻ Recurring</span><span>${missing.length} recurring item${missing.length!==1?'s':''} (${fmt(total)}) not posted for ${monthLabel(S.cur)} yet.</span><button class="btn-add" style="margin-left:auto;" onclick="postRecurring()">Post recurring for this month</button></div>`;
@@ -2116,7 +2348,7 @@ async function postRecurring(){
   let added = 0, skipped = 0;
   for(const r of due){
     const id = recPostId(r, S.cur);
-    if(currentExpenses.some(e=>e.id===id || e.name===r.Name)){ skipped++; continue; }
+    if(recPosted(r, currentExpenses, S.cur)){ skipped++; continue; }
     const expense = {id, name:r.Name, amount:parseFloat(r.Amount)||0, datePaid:`${S.cur}-${String(r.DueDay||1).padStart(2,'0')}`, cat:r.Category||'📦 Other', type:r.Type||'reg', month:S.cur, driveUrl:''};
     await saveToSheets(expense);
     currentExpenses.push(expense);
@@ -2436,7 +2668,7 @@ function saveSettings(){
 // ═══════════════════════════════════════
 function buildContext(){
   const es = currentExpenses;
-  const total = es.reduce((a,e)=>a+e.amount,0), rem=S.salary-total;
+  const total = es.reduce((a,e)=>a+e.amount,0), rem=INCOME_TOTAL-total;
   const ccT=es.filter(e=>e.type==='cc').reduce((a,e)=>a+e.amount,0);
   const bimT=es.filter(e=>e.type==='bim').reduce((a,e)=>a+e.amount,0);
   const byCat={};
@@ -2451,7 +2683,7 @@ function buildContext(){
   return `You are a personal finance advisor for the family, living in Rishon LeZion, Israel. Be warm, concise, and specific with ₪ amounts.
 
 BILLING SETUP:
-- Salary is paid monthly. Monthly income: ₪${S.salary}
+- Monthly income: ₪${INCOME_TOTAL} (Income 1 ₪${INCOME_LINES[0]} + Income 2 ₪${INCOME_LINES[1]})
 - Rent is paid monthly
 - Credit card (Israeli) charges go out on the ${S.ccDate||10}th of every month
 - Bimonthly bills (electricity, gas, water, arnona) come every 2 months — marked as "Bimonthly" in the app
@@ -2465,7 +2697,7 @@ CURRENT MONTH: ${monthLabel(S.cur)}
 - Total expenses: ₪${total} | Remaining: ₪${rem}
 - CC total (charged ${S.ccDate||10}th ${MF[m]}): ₪${ccT}
 - Bimonthly bills: ₪${bimT}
-- Savings rate: ${S.salary>0?Math.round((rem/S.salary)*100):0}%
+- Savings rate: ${Math.round((rem/INCOME_TOTAL)*100)}%
 - By category: ${JSON.stringify(byCat)}
 - All expenses: ${JSON.stringify(es.map(e=>({name:e.name,amount:e.amount,cat:e.cat,type:e.type,datePaid:e.datePaid})))}
 - Budget limits: ${JSON.stringify(S.catBudgets)}
