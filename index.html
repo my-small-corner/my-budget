@@ -319,6 +319,7 @@
       <div class="nav-item" onclick="showView('savings')"><span class="icon">🏦</span> Savings</div>
       <div class="nav-item" onclick="showView('portfolio')"><span class="icon">📈</span> Portfolio</div>
       <div class="nav-item" onclick="showView('recurring')"><span class="icon">↻</span> Recurring</div>
+      <div class="nav-item" onclick="showView('cards')"><span class="icon">💳</span> Cards</div>
       <div class="nav-item" onclick="showView('charts')"><span class="icon">◎</span> Charts</div>
       <div class="nav-item" onclick="showView('history')"><span class="icon">◷</span> History</div>
       <div class="nav-item" onclick="showView('advisor')"><span class="icon">✦</span> AI Advisor</div>
@@ -351,6 +352,7 @@
       </div>
       <div class="cc-bar" id="cc-bar"></div>
       <div id="bim-bar-wrap"></div>
+      <div id="rec-banner-wrap"></div>
       <div class="stat-grid">
         <div class="stat-card income"><div class="stat-label">Monthly Income</div><div class="stat-value" id="s-income">₪0</div><div class="stat-sub">Net salary</div></div>
         <div class="stat-card expense"><div class="stat-label">Total Expenses</div><div class="stat-value" id="s-expenses">₪0</div><div class="stat-sub" id="s-count">0 items</div></div>
@@ -472,6 +474,7 @@
         </div>
       </div>
       <!-- 4 ACCOUNT CARDS -->
+      <div id="sav-seeded"></div>
       <div class="savings-grid" id="savings-cards"></div>
       <!-- ONE-OFF DEPOSIT -->
       <div class="panel" style="max-width:680px;margin-bottom:18px;">
@@ -495,7 +498,7 @@
     <div class="view" id="view-portfolio">
       <div class="page-header">
         <h2>Portfolio</h2>
-        <p>Investment holdings only — dated snapshots that you update yourself. Bank cash, pension, keren hishtalmut and the family's Kupat Gemel are not included here.</p>
+        <p>Full portfolio from the sheet: investments plus cash buffers, each row dated. Pension, keren hishtalmut and Kupat Gemel are in Savings (full picture), so nothing is counted twice.</p>
       </div>
       <div class="savings-total-card">
         <div>
@@ -508,6 +511,7 @@
           <div style="font-size:22px;font-family:'Instrument Serif',serif;color:var(--text-muted);" id="pf-split">—</div>
         </div>
       </div>
+      <div id="pf-seeded"></div>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap;">
         <button class="btn-add" id="pf-refresh" onclick="pfRefresh()">↻ Refresh prices</button>
         <span id="pf-refreshed" style="font-size:12px;color:var(--text-dim);"></span>
@@ -577,6 +581,12 @@
         <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Click below to auto-add all your recurring expenses to the current month. Already existing ones won't be duplicated.</p>
         <button class="btn-add" onclick="applyRecurring()" style="font-size:13px;">↻ Apply recurring to <span id="apply-month-label">—</span></button>
       </div>
+    </div>
+
+    <!-- CARDS -->
+    <div class="view" id="view-cards">
+      <div class="page-header"><h2>Cards</h2><p>Card companies, fees and who to call — fee over ₪0 is flagged</p></div>
+      <div id="cards-list"><div class="loading"><div class="spinner"></div> Loading cards…</div></div>
     </div>
 
     <!-- CHARTS -->
@@ -679,6 +689,19 @@
           </div>
         </div>
 
+        <!-- DATA -->
+        <div class="sett-sect">
+          <h3>Data</h3>
+          <div class="sett-row">
+            <div class="sett-info"><label>Reconciled data</label><p>Loads October–December 2026 lines reconciled from Drive documents, plus Portfolio / Savings (Harel funds) / Cards / Recurring / Manual / Meta tabs. Safe to press twice — rows already loaded are skipped, nothing is duplicated or overwritten.</p></div>
+            <button class="btn-add" id="seed-btn" onclick="seedData()">Load reconciled data (Q4, portfolio, savings, cards)</button>
+          </div>
+          <div class="sett-row">
+            <div class="sett-info"><label>Monthly data day: the 11th</label><p>On the 11th: enter the Hapoalim balance, credit card bills and any bimonthly bills. Recurring items can then be posted for the month in one click from the Dashboard.</p></div>
+          </div>
+          <div id="seed-status" style="font-size:12.5px;color:var(--text-muted);"></div>
+        </div>
+
         <!-- CATEGORIES + BUDGET LIMITS COMBINED -->
         <div class="sett-sect">
           <h3>Categories & Monthly Budget Limits</h3>
@@ -746,7 +769,7 @@ async function apiFetch(url, options){
 // ═══════════════════════════════════════
 const MF = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const DEFAULT_CATS = ['🏢 Arnona','🚙 Car','💳 Credit Card','🥗 Diners','📚 Education','💡 Electricity','🎬 Entertainment','🛒 Food & Groceries','🔥 Gas','💊 Health','🏠 Housing','🔧 Maintenance','📦 Other','💰 Savings','📱 Subscriptions','🚗 Transport','👗 Clothing','💧 Water','💎 Visa'];
+const DEFAULT_CATS = ['🏢 Arnona','🚙 Car','💳 Credit Card','🥗 Diners','📚 Education','💡 Electricity','🎬 Entertainment','🛒 Food & Groceries','🔥 Gas','💊 Health','🏠 Housing','🔧 Maintenance','📦 Other','💰 Savings','🏦 Bank Fees','📱 Subscriptions','🚗 Transport','👗 Clothing','💧 Water','💎 Visa'];
 const CCOLS = ['#6ee7b7','#818cf8','#fb923c','#f87171','#fbbf24','#a78bfa','#34d399','#60a5fa','#f472b6','#94a3b8','#2dd4bf','#c084fc','#4ade80','#facc15','#e2e8f0'];
 function getCats(){ 
   try { 
@@ -874,12 +897,13 @@ function showView(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById('view-'+id).classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  const map={dashboard:0,expenses:1,savings:2,portfolio:3,recurring:4,charts:5,history:6,advisor:7,settings:8};
+  const map={dashboard:0,expenses:1,savings:2,portfolio:3,recurring:4,cards:5,charts:6,history:7,advisor:8,settings:9};
   document.querySelectorAll('.nav-item')[map[id]]?.classList.add('active');
   if(id==='charts') renderCharts();
   if(id==='history') renderHistory();
-  if(id==='savings') renderSavings();
-  if(id==='portfolio') renderPortfolio();
+  if(id==='savings'){ renderSavings(); renderSeededSavings(); }
+  if(id==='portfolio'){ renderPortfolio(); renderSeededPortfolio(); }
+  if(id==='cards') renderCards();
   renderSidebar();
 }
 function changeMonth(d){
@@ -1012,17 +1036,19 @@ function renderDash(){
     ? `<div class="bim-bar"><span class="lbl">🔄 Bimonthly Bills</span><span>You have <strong>${fmt(bimT)}</strong> in bimonthly bills this month — won't appear next month.</span></div>`
     : '';
 
+  const noData = es.length === 0;
   document.getElementById('s-income').textContent = fmt(income);
-  document.getElementById('s-expenses').textContent = fmt(total);
-  document.getElementById('s-count').textContent = es.length+' item'+(es.length!==1?'s':'');
-  document.getElementById('s-remaining').textContent = fmt(rem);
-  document.getElementById('s-rem-lbl').textContent = rem<0 ? '⚠ Over budget!' : `${fmt(income)} - ${fmt(total)}`;
+  document.getElementById('s-expenses').textContent = noData ? '—' : fmt(total);
+  document.getElementById('s-count').textContent = noData ? 'No data yet — not reconciled' : es.length+' item'+(es.length!==1?'s':'');
+  document.getElementById('s-remaining').textContent = noData ? '—' : fmt(rem);
+  document.getElementById('s-rem-lbl').textContent = noData ? 'Nothing loaded for this month yet' : (rem<0 ? '⚠ Over budget!' : `${fmt(income)} - ${fmt(total)}`);
+  renderRecBanner();
   document.getElementById('s-bank').textContent = fmt(S.bankBalance);
 
   const dl = document.getElementById('dash-list');
   dl.innerHTML = es.length
     ? [...es].sort((a,b)=>b.amount-a.amount).map(expRow).join('')
-    : '<div class="empty"><div class="ico">💸</div><p>No expenses yet this month</p></div>';
+    : '<div class="empty"><div class="ico">💸</div><p>No data yet for this month — not reconciled. On the 11th, add card bills and bimonthly bills, then post recurring.</p></div>';
 
   // Category bars
   const bars = document.getElementById('cat-bars');
@@ -1614,44 +1640,6 @@ function pfDel(id){
   renderPortfolio();
 }
 
-// ═══════════════════════════════════════
-// ONE-TIME DATA UPDATE (v6.7) — figures from the Drive folder
-// ═══════════════════════════════════════
-function migrateV67(){
-  if(localStorage.getItem('yitsy_mig_v67')) return;
-  const ok = confirm(
-    'Update your data from the Drive folder?\n\n' +
-    '• Savings balances (October): Yitsy ₪83,594.77 · Shulamit ₪8,149.29 · Ayala ₪41,560 · Meital ₪35,229.18\n' +
-    '• Monthly savings ₪600 each\n' +
-    '• Rent ₪3,800 monthly, Vaad bayit ₪400 every 2 months\n' +
-    '• Remove the Car payment from Recurring\n\n' +
-    'OK = apply   Cancel = skip (you can edit everything by hand)');
-  localStorage.setItem('yitsy_mig_v67', ok ? 'applied' : 'skipped');
-  if(!ok) return;
-
-  const sav = getSavings();
-  const bases = { yitsy:83594.77, shulamit:8149.29, ayala:41560, meital:35229.18 };
-  SAV_ACCOUNTS.forEach(a=>{
-    sav[a.id].balance = bases[a.id];
-    sav[a.id].initialBalance = bases[a.id];
-    sav[a.id].monthly = 600;
-    sav[a.id].log = [];
-  });
-  saveSavings(sav);
-
-  S.recurring = (S.recurring||[]).filter(r=>!/^car$/i.test((r.name||'').trim()));
-  S.recurring.forEach(r=>{
-    if(/saving/i.test(r.name)){ r.amount = 600; r.name = r.name.replace(/Savinga/i,'Savings'); }
-    if(/^rent$/i.test((r.name||'').trim())){ r.amount = 3800; r.cad = 'm'; }
-  });
-  if(!S.recurring.some(r=>/^rent$/i.test((r.name||'').trim())))
-    S.recurring.push({id:uid(), name:'Rent', amount:3800, cat:'🏠 Housing', type:'bank', cad:'m'});
-  if(!S.recurring.some(r=>/vaad/i.test(r.name||'')))
-    S.recurring.push({id:uid(), name:'Vaad Bayit', amount:400, cat:'🏠 Housing', type:'bim', cad:'b', anchor:'2026-03'});
-  saveLocal();
-  setTimeout(()=>showToast('Updated from your Drive folder ✓'), 600);
-}
-
 function renderRecurring(){
   const list = document.getElementById('rec-list');
   if(!S.recurring.length){
@@ -1940,6 +1928,202 @@ async function confirmApplyRecurring(){
     renderSavings();
   }, 50);
   showToast(`Done! ${added} expenses + savings updated ✓`);
+}
+
+
+// ═══════════════════════════════════════
+// DATA TABS, Q4 SEED, CARDS, RECURRING POST (batch 2)
+// ═══════════════════════════════════════
+async function dataGet(tab){
+  const res = await apiFetch(`/api/data?action=get&tab=${encodeURIComponent(tab)}`, { headers: authHeaders() });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok || data.error) throw new Error(data.error || ('HTTP ' + res.status));
+  return data.rows || [];
+}
+async function seedData(){
+  const btn = document.getElementById('seed-btn');
+  const status = document.getElementById('seed-status');
+  if(btn) btn.disabled = true;
+  if(status) status.textContent = 'Loading reconciled data…';
+  try{
+    const res = await apiFetch('/api/data', {
+      method:'POST', headers: authHeaders({'Content-Type':'application/json'}),
+      body: JSON.stringify({action:'seed'})
+    });
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok || data.error) throw new Error(data.error || ('HTTP ' + res.status));
+    const r = data.result || {};
+    const q4 = r.ExpensesQ4 || {added:0, skipped:0};
+    const msg = `Done ✓ Q4 lines added: ${q4.added}, already there: ${q4.skipped}. Portfolio added: ${(r.Portfolio||{}).added||0}, Savings added: ${(r.Savings||{}).added||0}, Cards added: ${(r.Cards||{}).added||0}, Recurring added: ${(r.Recurring||{}).added||0}.`;
+    if(status) status.textContent = msg;
+    showToast('Reconciled data loaded ✓');
+    await loadExpenses();
+  }catch(e){
+    if(status) status.textContent = 'Could not load: ' + e.message;
+    showToast('Error: could not load reconciled data');
+  }
+  if(btn) btn.disabled = false;
+}
+
+// Seeded Portfolio/Savings tab display (batch 2 amendment). Read-only view of
+// sheet rows with visible as-of dates; localStorage views below stay as fallback.
+function seededGroupTable(rows, nameKey, valueKey, subFn){
+  const groups = {};
+  rows.forEach(r=>{ const g = r.Group || 'Other'; (groups[g] = groups[g] || []).push(r); });
+  return Object.entries(groups).map(([g, rs])=>{
+    const total = rs.reduce((a,r)=>a+(parseFloat(r[valueKey])||0),0);
+    const lines = rs.map(r=>{
+      const v = parseFloat(r[valueKey]);
+      return `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border);">
+        <div><div style="font-size:13px;font-weight:500;">${esc(r[nameKey])}${r.Owner ? ' — ' + esc(r.Owner) : ''}</div>
+        <div style="font-size:11px;color:var(--text-dim);">${esc(subFn(r))}</div>
+        ${r.Note ? `<div style="font-size:11px;color:var(--text-dim);">${esc(r.Note)}</div>` : ''}</div>
+        <div style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;"><strong>${isNaN(v) ? '—' : fmt(v)}</strong>
+        <div style="font-size:11px;color:var(--yellow);">as of ${esc(r.AsOf || '—')}</div></div>
+      </div>`;
+    }).join('');
+    return `<div style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:4px;">
+        <span style="font-size:13px;font-weight:700;">${esc(g)}</span>
+        <span style="font-variant-numeric:tabular-nums;"><strong>${fmt(total)}</strong></span>
+      </div>${lines}</div>`;
+  }).join('');
+}
+async function renderSeededPortfolio(){
+  const box = document.getElementById('pf-seeded');
+  if(!box) return;
+  let rows;
+  try{ rows = await dataGet('Portfolio'); }catch(e){ box.innerHTML=''; return; }
+  if(!rows.length){ box.innerHTML = `<div class="panel" style="margin-bottom:18px;"><p style="font-size:13px;color:var(--text-muted);margin:0 0 12px;">Full portfolio not loaded yet. Load the reconciled data once — safe to press twice.</p><button class="btn-add" onclick="seedData().then(renderSeededPortfolio)">Load reconciled data (Q4, portfolio, savings, cards)</button></div>`; return; }
+  const total = rows.reduce((a,r)=>a+(parseFloat(r.ValueILS)||0),0);
+  box.innerHTML = `<div class="panel" style="margin-bottom:18px;">
+    <div class="panel-header"><span class="panel-title">Full portfolio (sheet, dated snapshots — not today's valuation)</span></div>
+    ${seededGroupTable(rows, 'Holding', 'ValueILS', r=>[r.Platform, r.Units ? r.Units + ' units' : '', r.AvgCost ? 'avg cost ' + r.AvgCost + ' ' + (r.Currency||'') : '', r.Ticker || ''].filter(Boolean).join(' · '))}
+    <div style="display:flex;justify-content:space-between;gap:12px;padding-top:10px;font-size:14px;"><span><strong>Seeded total</strong> <span style="color:var(--text-dim);font-size:12px;">(Hapoalim excluded — see Manual tab)</span></span><strong style="font-variant-numeric:tabular-nums;">${fmt(total)}</strong></div>
+    <p style="font-size:12px;color:var(--text-dim);margin:10px 0 0;">Local snapshot holdings below are the older browser-only view, kept as fallback.</p>
+  </div>`;
+}
+// One combined presentation box for a set of savings rows: headline total
+// on top, the individual named account lines beneath it. Seed rows stay
+// account-level in the sheet; only the presentation combines them.
+function seededSavingsBox(title, subtitle, rows){
+  if(!rows.length) return '';
+  const total = rows.reduce((a,r)=>a+(parseFloat(r.Balance)||0),0);
+  const lines = rows.map(r=>{
+    const v = parseFloat(r.Balance);
+    return `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border);">
+      <div><div style="font-size:13px;font-weight:500;">${esc(r.Account)}${r.Owner ? ' — ' + esc(r.Owner) : ''}</div>
+      <div style="font-size:11px;color:var(--text-dim);">${esc([r.MonthlyDeposit ? fmt(parseFloat(r.MonthlyDeposit)) + '/month deposit' : '', r.Source || ''].filter(Boolean).join(' · '))}</div>
+      ${r.Note ? `<div style="font-size:11px;color:var(--text-dim);">${esc(r.Note)}</div>` : ''}</div>
+      <div style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;"><strong>${isNaN(v) ? '—' : fmt(v)}</strong>
+      <div style="font-size:11px;color:var(--yellow);">as of ${esc(r.AsOf || '—')}</div></div>
+    </div>`;
+  }).join('');
+  return `<div style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">
+      <span style="font-size:14px;font-weight:700;">${esc(title)}</span>
+      <span style="font-size:16px;font-variant-numeric:tabular-nums;"><strong>${fmt(total)}</strong></span>
+    </div>
+    <div style="font-size:11px;color:var(--text-dim);margin-bottom:4px;">${esc(subtitle)}</div>
+    ${lines}
+  </div>`;
+}
+async function renderSeededSavings(){
+  const box = document.getElementById('sav-seeded');
+  if(!box) return;
+  let rows;
+  try{ rows = await dataGet('Savings'); }catch(e){ box.innerHTML=''; return; }
+  if(!rows.length){ box.innerHTML = `<div class="panel" style="margin-bottom:18px;"><p style="font-size:13px;color:var(--text-muted);margin:0 0 12px;">Harel funds not loaded yet. Load the reconciled data once — safe to press twice.</p><button class="btn-add" onclick="seedData().then(renderSeededSavings)">Load reconciled data (Q4, portfolio, savings, cards)</button></div>`; return; }
+  // Isaac + Shulamit: one combined box (separate accounts, shared goal).
+  // Girls: their own separate box. Everything else grouped as before.
+  const isAdultGemel = r => r.ID==='sav-gemel-isaac' || r.ID==='sav-gemel-shulamit' || (r.Group||'').includes('adults');
+  const isGirlsGemel = r => r.ID==='sav-gemel-ayala' || r.ID==='sav-gemel-meital' || (r.Group||'').includes('girls');
+  const adults = rows.filter(isAdultGemel);
+  const girls = rows.filter(r=>!isAdultGemel(r) && isGirlsGemel(r));
+  const rest = rows.filter(r=>!isAdultGemel(r) && !isGirlsGemel(r));
+  const gemel = rows.filter(r=>(r.Group||'').startsWith('Harel kupat gemel'));
+  const gemelTotal = gemel.reduce((a,r)=>a+(parseFloat(r.Balance)||0),0);
+  box.innerHTML = `<div class="panel" style="margin-bottom:18px;">
+    <div class="panel-header"><span class="panel-title">Harel funds & full picture (sheet, dated — gemel 30 Dec 2026, pension/hishtalmut Oct/Nov 2026)</span></div>
+    ${seededSavingsBox('Isaac & Shulamit — Harel kupat gemel (combined)', 'Two separate accounts, one in each name, same shared goal — shown together with the combined total.', adults)}
+    ${seededSavingsBox('Ayala & Meital — Harel kupat gemel (girls, separate)', 'Girls\u2019 funds, kept separate from the adults\u2019 box and from Isaac\u2019s portfolio.', girls)}
+    ${seededGroupTable(rest, 'Account', 'Balance', r=>[r.MonthlyDeposit ? fmt(parseFloat(r.MonthlyDeposit)) + '/month deposit' : '', r.Source || ''].filter(Boolean).join(' · '))}
+    <div style="display:flex;justify-content:space-between;gap:12px;padding-top:10px;font-size:14px;"><span><strong>Kupat gemel total (all four)</strong> <span style="color:var(--text-dim);font-size:12px;">adults combined above, girls separate</span></span><strong style="font-variant-numeric:tabular-nums;">${fmt(gemelTotal)}</strong></div>
+    <p style="font-size:12px;color:var(--text-dim);margin:10px 0 0;">Accounts mapped by last-4 digits, balances confirmed by Isaac 30 Dec 2026. Girls' funds stay separate.</p>
+  </div>`;
+}
+
+async function renderCards(){
+  const box = document.getElementById('cards-list');
+  box.innerHTML = '<div class="loading"><div class="spinner"></div> Loading cards…</div>';
+  let cards;
+  try{ cards = await dataGet('Cards'); }
+  catch(e){ box.innerHTML = `<div class="empty"><p>Could not load cards: ${esc(e.message)}</p></div>`; return; }
+  if(!cards.length){
+    box.innerHTML = `<div class="panel" style="max-width:680px;"><p style="font-size:13px;color:var(--text-muted);margin:0 0 14px;">No cards loaded yet. Load the reconciled data once — it also brings in Q4 2026, Recurring and Manual tabs, and is safe to press twice.</p><button class="btn-add" onclick="seedData().then(renderCards)">Load reconciled data (Q4, portfolio, savings, cards)</button></div>`;
+    return;
+  }
+  box.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">` + cards.map(c=>{
+    const fee = parseFloat(c.MonthlyFee) || 0;
+    const feeFlag = fee > 0
+      ? `<span style="background:var(--red);color:#fff;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:700;">⚠ FEE ${fmt(fee)}/month · ${fmt(fee*12)}/year</span>`
+      : `<span style="color:var(--accent);font-size:12px;font-weight:600;">Fee ₪0</span>`;
+    return `<div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">
+        <div><div style="font-size:16px;font-weight:700;">${esc(c.Issuer)} ···· ${esc(c.Last4)}</div>
+        <div style="font-size:12px;color:var(--text-dim);">${esc(c.Kind)}${c.ChargeDay ? ' · charged on the ' + esc(c.ChargeDay) + 'th' : ''}</div></div>
+        ${feeFlag}
+      </div>
+      ${c.FeeStatus ? `<p style="font-size:12.5px;color:var(--text-muted);margin:0 0 8px;">${esc(c.FeeStatus)}</p>` : ''}
+      ${c.Phone ? `<p style="font-size:13px;margin:0 0 8px;">📞 <strong>${esc(c.Phone)}</strong></p>` : ''}
+      ${c.CallScript ? `<p style="font-size:12.5px;color:var(--text-muted);background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin:0 0 8px;">“${esc(c.CallScript)}”</p>` : ''}
+      ${c.NegotiationLog ? `<p style="font-size:12px;color:var(--text-dim);margin:0 0 8px;"><strong>Log:</strong> ${esc(c.NegotiationLog)}</p>` : ''}
+      <p style="font-size:11px;color:var(--text-dim);margin:0;">As of ${esc(c.AsOf || '—')} · ${esc(c.Source || '')}</p>
+    </div>`;
+  }).join('') + `</div>
+  <p style="font-size:12px;color:var(--text-dim);margin-top:14px;">Every 11th, check new statements for fee lines over ₪0. Before a waiver expires, call and renew it — or cancel the card.</p>`;
+}
+
+// Recurring due check against Recurring-tab rows (monthly / bimonthly from anchor)
+function recDue(row, key){
+  if(!row.AnchorMonth || key < row.AnchorMonth) return false;
+  if(row.Frequency !== 'bimonthly') return true;
+  return (((monthIndex(key)-monthIndex(row.AnchorMonth))%2)+2)%2===0;
+}
+function recPostId(row, key){ return 'recpost-' + row.ID + '-' + key; }
+function pastEleventh(key){
+  const {y,m} = parseKey(key);
+  return new Date() >= new Date(y, m, 11);
+}
+async function renderRecBanner(){
+  const wrap = document.getElementById('rec-banner-wrap');
+  if(!wrap) return;
+  wrap.innerHTML = '';
+  if(!pastEleventh(S.cur)) return;
+  let rows;
+  try{ rows = await dataGet('Recurring'); }catch(e){ return; }
+  const due = rows.filter(r=>recDue(r, S.cur));
+  const missing = due.filter(r=>!currentExpenses.some(e=>e.id===recPostId(r,S.cur) || e.name===r.Name));
+  if(!missing.length) return;
+  const total = missing.reduce((a,r)=>a+(parseFloat(r.Amount)||0),0);
+  wrap.innerHTML = `<div class="bim-bar"><span class="lbl">↻ Recurring</span><span>${missing.length} recurring item${missing.length!==1?'s':''} (${fmt(total)}) not posted for ${monthLabel(S.cur)} yet.</span><button class="btn-add" style="margin-left:auto;" onclick="postRecurring()">Post recurring for this month</button></div>`;
+}
+async function postRecurring(){
+  let rows;
+  try{ rows = await dataGet('Recurring'); }
+  catch(e){ showToast('Error: could not load recurring items'); return; }
+  const due = rows.filter(r=>recDue(r, S.cur));
+  let added = 0, skipped = 0;
+  for(const r of due){
+    const id = recPostId(r, S.cur);
+    if(currentExpenses.some(e=>e.id===id || e.name===r.Name)){ skipped++; continue; }
+    const expense = {id, name:r.Name, amount:parseFloat(r.Amount)||0, datePaid:`${S.cur}-${String(r.DueDay||1).padStart(2,'0')}`, cat:r.Category||'📦 Other', type:r.Type||'reg', month:S.cur, driveUrl:''};
+    await saveToSheets(expense);
+    currentExpenses.push(expense);
+    added++;
+  }
+  showToast(added ? `Posted ${added} recurring item${added!==1?'s':''} ✓${skipped?` (${skipped} already there)`:''}` : 'Recurring already posted for this month ✓');
+  renderDash(); renderExpenses();
 }
 
 // ═══════════════════════════════════════
@@ -2360,7 +2544,6 @@ function flashBtn(sel, label){
 // ═══════════════════════════════════════
 async function init(){
   loadLocal();
-  migrateV67();
   rebuildDropdowns();
   renderSettings();
   renderRecurring();
